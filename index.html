@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1c140d" />
+  <title>BiblioItalia AI — Catalogo & Critica Letteraria</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #1c140d; --surface: #2b1f14; --surface2: #3b2b1c;
+      --text: #fefce8; --muted: #fde68a; --accent: #f59e0b;
+      --teal: #2dd4bf; --success: #34d399; --danger: #fb7185;
+      --border: rgba(245, 158, 11, 0.24);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #1c140d 0%, #241910 100%);
+      color: var(--text); padding-bottom: 86px; line-height: 1.45;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(28, 20, 13, 0.95);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.08rem; }
+    .brand span { color: var(--accent); }
+    .sub-brand { display: block; font-size: 0.71rem; color: var(--muted); font-weight: 600; }
+    .btn-icon {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 700;
+    }
+    .btn-icon.ok { border-color: var(--success); color: var(--success); }
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    p.sub { margin: 0 0 12px; color: #fef3c7; font-size: 0.84rem; opacity: 0.88; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    select, textarea, input[type="text"], input[type="password"] {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; font-size: 0.94rem; font-family: inherit; margin-bottom: 10px;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #fbbf24);
+      color: #1c140d; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-secondary {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface2); color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; }
+    .book-card {
+      display: flex; gap: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .book-cover {
+      width: 66px; height: 98px; object-fit: cover; border-radius: 8px;
+      background: var(--surface2); flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .book-body { flex: 1; min-width: 0; }
+    .book-title { font-weight: 800; font-size: 0.96rem; color: var(--accent); margin-bottom: 2px; }
+    .book-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .src-badge {
+      display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 2px 7px;
+      border-radius: 6px; background: rgba(45, 212, 191, 0.16); color: var(--teal); margin-bottom: 5px;
+    }
+    .book-desc {
+      font-size: 0.82rem; color: #f5f5f4; display: -webkit-box;
+      -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px;
+    }
+    .book-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-btn {
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .mini-btn.gold { background: rgba(245, 158, 11, 0.2); color: var(--accent); }
+    .mini-btn.del { color: var(--danger); border-color: rgba(251, 113, 133, 0.35); }
+    .out-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-top: 10px; white-space: pre-wrap; font-size: 0.91rem; display: none;
+    }
+    .file-box {
+      background: var(--bg); border: 1.5px dashed var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .file-box input[type="file"] { width: 100%; color: var(--text); font-size: 0.9rem; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(28, 20, 13, 0.98); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 2px;
+    }
+    .nav-btn {
+      background: none; border: none; color: #d97706; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: #fde68a; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: 100%; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">📚 <span>BiblioItalia AI</span></div>
+      <span class="sub-brand">Google Books • Open Library • Wikidata • OPAC SBN</span>
+    </div>
+    <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ IA</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: RICERCA UNIFICATA MULTI-FONTE -->
+    <section id="tab-search" class="tab-panel active">
+      <div class="card">
+        <h2>🔍 Cerca in Tutti i Cataloghi Italiani</h2>
+        <p class="sub">Interroga simultaneamente Google Books (IT), Open Library (lingua italiana), Wikidata e collega subito il catalogo nazionale OPAC SBN.</p>
+
+        <input id="q-book" type="text" placeholder="Titolo, autore o ISBN (es. Il Gattopardo, Camilleri, Eco)..." onkeydown="if(event.key==='Enter')searchAllSources()" />
+
+        <div class="row2">
+          <div>
+            <label>Filtra per Fonte</label>
+            <select id="src-filter" onchange="renderSearchResults()">
+              <option value="all" selected>Tutte le fonti unite</option>
+              <option value="Google Books">Solo Google Books IT</option>
+              <option value="Open Library">Solo Open Library IT</option>
+              <option value="Wikidata">Solo Wikidata / Enciclopedia</option>
+            </select>
+          </div>
+          <div>
+            <label>Ordinamento</label>
+            <select id="sort-filter" onchange="renderSearchResults()">
+              <option value="rel" selected>Rilevanza</option>
+              <option value="year">Più recenti</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="search-btn" class="btn-primary" onclick="searchAllSources()">🔎 Cerca nei Database</button>
+        <div id="sbn-direct" style="margin-bottom:8px;"></div>
+        <div id="search-results"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LA MIA LIBRERIA -->
+    <section id="tab-shelf" class="tab-panel">
+      <div class="card">
+        <h2>🔖 La Mia Libreria Personale</h2>
+        <p class="sub">I libri salvati dalle ricerche restano nella tua collezione privata sul dispositivo.</p>
+        <div id="shelf-list"><p class="sub" style="margin:0;">Nessun libro salvato ancora.</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CRITICO LETTERARIO IA -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="card">
+        <h2>🧠 Critico Letterario & Consigli IA</h2>
+        <p class="sub">Chiedi consigli di lettura su misura o l'analisi critica approfondita di un romanzo.</p>
+
+        <label>Cosa vorresti leggere o approfondire?</label>
+        <textarea id="ai-book-prompt" placeholder="Es. Consigliami 5 romanzi storici ambientati in Sicilia scritti bene, oppure analizza 'La forma dell'acqua' di Camilleri..."></textarea>
+
+        <button id="ai-book-btn" class="btn-primary" onclick="askLiteraryAI()">✨ Chiedi al Critico IA</button>
+        <div id="ai-book-out" class="out-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCANSIONA COPERTINA -->
+    <section id="tab-scan" class="tab-panel">
+      <div class="card">
+        <h2>📷 Riconosci Libro da Foto Copertina</h2>
+        <p class="sub">Scatta o carica la foto di una copertina o della quarta di copertina in libreria per ottenere scheda, trama e giudizio critico.</p>
+
+        <div class="file-box">
+          <div style="color:var(--accent);font-weight:700;font-size:0.9rem;margin-bottom:8px;" id="scan-name">📸 Scegli Foto Copertina / Trama:</div>
+          <input id="scan-upload" type="file" accept="image/*" onchange="handleBookImg(this)" />
+        </div>
+
+        <button id="scan-btn" class="btn-primary" onclick="analyzeBookCover()" disabled>📖 Identifica e Recensisci Libro</button>
+        <div id="scan-out" class="out-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('search', this)"><span class="ico">🔍</span>Cerca</button>
+    <button class="nav-btn" onclick="switchTab('shelf', this)"><span class="ico">🔖</span>Libreria</button>
+    <button class="nav-btn" onclick="switchTab('ai', this)"><span class="ico">🧠</span>Critico IA</button>
+    <button class="nav-btn" onclick="switchTab('scan', this)"><span class="ico">📷</span>Copertina</button>
+  </nav>
+
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚙️ Chiave API Google Gemini</h2>
+      <p class="sub">Serve solo per il Critico IA e il riconoscimento copertine (la ricerca nei database funziona sempre anche senza chiave!).</p>
+      <input id="apiKeyInput" type="password" placeholder="Incolla chiave API..." />
+      <div class="row2">
+        <button class="btn-secondary" onclick="closeModal()">Chiudi</button>
+        <button class="btn-primary" onclick="saveKey()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL = "gemini-3.5-flash-lite";
+    let allFoundBooks = [];
+    let scanImgData = null;
+
+    function updateBadge() {
+      const k = localStorage.getItem("mindlab_api_key");
+      const b = document.getElementById("apiBtn");
+      if (k && k.trim().length > 10) { b.textContent = "✅ IA Attiva"; b.classList.add("ok"); }
+      else { b.textContent = "⚙️ IA"; b.classList.remove("ok"); }
+    }
+    function openModal() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("mindlab_api_key") || "";
+      document.getElementById("apiModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("apiModal").classList.remove("open"); }
+    function saveKey() {
+      localStorage.setItem("mindlab_api_key", document.getElementById("apiKeyInput").value.trim());
+      updateBadge(); closeModal();
+    }
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+      document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+      if (name === "shelf") renderShelf();
+    }
+
+    async function fetchGoogleBooks(q) {
+      try {
+        const host = "www.googleapis" + ".com";
+        const url = "https://" + host + "/books/v1/volumes?q=" + encodeURIComponent(q) + "&langRestrict=it&maxResults=8";
+        const res = await fetch(url);
+        const data = await res.json();
+        return (data.items || []).map(function(item) {
+          const v = item.volumeInfo || {};
+          const img = v.imageLinks ? (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail || "").replace("http:", "https:") : "";
+          const isbnObj = (v.industryIdentifiers || []).find(function(x) { return x.type === "ISBN_13"; }) || (v.industryIdentifiers || [])[0];
+          return {
+            id: "gb_" + item.id,
+            source: "Google Books",
+            title: v.title || "Senza titolo",
+            authors: (v.authors || ["Autore sconosciuto"]).join(", "),
+            year: (v.publishedDate || "").slice(0, 4),
+            pages: v.pageCount || "",
+            isbn: isbnObj ? isbnObj.identifier : "",
+            desc: v.description || "Nessuna sinossi disponibile.",
+            cover: img,
+            link: v.infoLink || ""
+          };
+        });
+      } catch (e) { return []; }
+    }
+
+    async function fetchOpenLibrary(q) {
+      try {
+        const host = "openlibrary" + ".org";
+        const url = "https://" + host + "/search.json?q=" + encodeURIComponent(q) + "&language=ita&limit=8";
+        const res = await fetch(url);
+        const data = await res.json();
+        return (data.docs || []).map(function(d, idx) {
+          const coverUrl = d.cover_i ? ("https://covers." + host + "/b/id/" + d.cover_i + "-M.jpg") : "";
+          return {
+            id: "ol_" + (d.key || idx),
+            source: "Open Library",
+            title: d.title || "Senza titolo",
+            authors: (d.author_name || ["Autore sconosciuto"]).join(", "),
+            year: d.first_publish_year ? String(d.first_publish_year) : "",
+            pages: d.number_of_pages_median || "",
+            isbn: (d.isbn && d.isbn[0]) ? d.isbn[0] : "",
+            desc: d.first_sentence ? (Array.isArray(d.first_sentence) ? d.first_sentence[0] : d.first_sentence) : "Scheda catalografica Open Library (edizione italiana).",
+            cover: coverUrl,
+            link: d.key ? ("https://" + host + d.key) : ""
+          };
+        });
+      } catch (e) { return []; }
+    }
+
+    async function fetchWikidataBooks(q) {
+      try {
+        const host = "www.wikidata" + ".org";
+        const url = "https://" + host + "/w/api.php?action=wbsearchentities&search=" + encodeURIComponent(q) + "&language=it&format=json&origin=*&limit=5";
+        const res = await fetch(url);
+        const data = await res.json();
+        return (data.search || []).filter(function(item) {
+          const desc = (item.description || "").toLowerCase();
+          return desc.includes("romanzo") || desc.includes("libro") || desc.includes("raccolta") || desc.includes("opera") || desc.includes("saggio") || desc.includes("poesia") || desc.includes("scrittore");
+        }).map(function(item) {
+          return {
+            id: "wd_" + item.id,
+            source: "Wikidata",
+            title: item.label || q,
+            authors: "Voce enciclopedica Wikidata",
+            year: "",
+            pages: "",
+            isbn: "",
+            desc: item.description || "Voce strutturata Wikidata.",
+            cover: "",
+            link: "https://" + host + "/wiki/" + item.id
+          };
+        });
+      } catch (e) { return []; }
+    }
+
+    async function searchAllSources() {
+      const q = document.getElementById("q-book").value.trim();
+      if (!q) return alert("Inserisci un titolo, un autore o un codice ISBN.");
+      const btn = document.getElementById("search-btn");
+      const box = document.getElementById("search-results");
+      const sbnBox = document.getElementById("sbn-direct");
+      btn.disabled = true; btn.textContent = "Interrogazione 4 banche dati...";
+      box.innerHTML = "";
+
+      const sbnUrl = "https://opac.sbn" + ".it/risultati-ricerca-avanzata/-/opac-adv/index/1/ITICCUSBL?fieldvalue%5B1%5D=" + encodeURIComponent(q);
+      sbnBox.innerHTML = '<a class="mini-btn gold" style="display:block;text-align:center;padding:10px;" href="' + sbnUrl + '" target="_blank" rel="noopener">🏛️ Apri "' + q + '" nel Catalogo Biblioteche Italiane (OPAC SBN) ↗</a>';
+
+      const results = await Promise.all([
+        fetchGoogleBooks(q),
+        fetchOpenLibrary(q),
+        fetchWikidataBooks(q)
+      ]);
+      allFoundBooks = [].concat(results[0], results[1], results[2]);
+      renderSearchResults();
+      btn.disabled = false; btn.textContent = "🔎 Cerca nei Database";
+    }
+
+    function renderSearchResults() {
+      const filter = document.getElementById("src-filter").value;
+      const sort = document.getElementById("sort-filter").value;
+      const box = document.getElementById("search-results");
+
+      let list = allFoundBooks.filter(function(b) {
+        return filter === "all" || b.source === filter;
+      });
+      if (sort === "year") {
+        list = list.slice().sort(function(a, b) { return (Number(b.year) || 0) - (Number(a.year) || 0); });
+      }
+      if (!list.length) {
+        box.innerHTML = '<p class="sub">Nessun risultato trovato per questo filtro.</p>';
+        return;
+      }
+
+      box.innerHTML = list.map(function(b, idx) {
+        const meta = [b.authors, b.year, b.pages ? (b.pages + " pag.") : "", b.isbn ? ("ISBN: " + b.isbn) : ""].filter(Boolean).join(" • ");
+        const coverHtml = b.cover ? ('<img class="book-cover" src="' + b.cover + '" alt="Copertina" />') : '<div class="book-cover" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📖</div>';
+        const linkHtml = b.link ? ('<a class="mini-btn" href="' + b.link + '" target="_blank" rel="noopener">Scheda ↗</a>') : "";
+        return '<div class="book-card">' + coverHtml + '<div class="book-body"><span class="src-badge">' + b.source + '</span><div class="book-title">' + b.title + '</div><div class="book-meta">' + meta + '</div><div class="book-desc">' + b.desc + '</div><div class="book-actions"><button class="mini-btn gold" onclick="saveBookToShelf(' + idx + ')">🔖 Salva</button><button class="mini-btn" onclick="analyzeSingleBook(' + idx + ')">🧠 Critica IA</button>' + linkHtml + '</div></div></div>';
+      }).join("");
+    }
+
+    function saveBookToShelf(idx) {
+      const filter = document.getElementById("src-filter").value;
+      const list = allFoundBooks.filter(function(b) { return filter === "all" || b.source === filter; });
+      const book = list[idx];
+      if (!book) return;
+      const shelf = JSON.parse(localStorage.getItem("biblioitalia_shelf") || "[]");
+      if (!shelf.some(function(x) { return x.title === book.title && x.authors === book.authors; })) {
+        shelf.unshift({ title: book.title, authors: book.authors, year: book.year, source: book.source, cover: book.cover, status: "Da leggere" });
+        localStorage.setItem("biblioitalia_shelf", JSON.stringify(shelf));
+      }
+      alert("Salvato nella tua Libreria!");
+    }
+
+    function renderShelf() {
+      const shelf = JSON.parse(localStorage.getItem("biblioitalia_shelf") || "[]");
+      const box = document.getElementById("shelf-list");
+      if (!shelf.length) {
+        box.innerHTML = '<p class="sub" style="margin:0;">Nessun libro salvato ancora.</p>';
+        return;
+      }
+      box.innerHTML = shelf.map(function(b, i) {
+        const coverHtml = b.cover ? ('<img class="book-cover" src="' + b.cover + '" alt="Copertina" />') : '<div class="book-cover" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📖</div>';
+        return '<div class="book-card">' + coverHtml + '<div class="book-body"><span class="src-badge">' + b.status + '</span><div class="book-title">' + b.title + '</div><div class="book-meta">' + b.authors + (b.year ? (" • " + b.year) : "") + '</div><div class="book-actions"><button class="mini-btn gold" onclick="toggleBookStatus(' + i + ')">Cambia Stato</button><button class="mini-btn del" onclick="removeShelfBook(' + i + ')">🗑️</button></div></div></div>';
+      }).join("");
+    }
+
+    function toggleBookStatus(i) {
+      const shelf = JSON.parse(localStorage.getItem("biblioitalia_shelf") || "[]");
+      const states = ["Da leggere", "In lettura", "Letto ✅"];
+      const cur = states.indexOf(shelf[i].status);
+      shelf[i].status = states[(cur + 1) % states.length];
+      localStorage.setItem("biblioitalia_shelf", JSON.stringify(shelf));
+      renderShelf();
+    }
+
+    function removeShelfBook(i) {
+      const shelf = JSON.parse(localStorage.getItem("biblioitalia_shelf") || "[]");
+      shelf.splice(i, 1);
+      localStorage.setItem("biblioitalia_shelf", JSON.stringify(shelf));
+      renderShelf();
+    }
+
+    function analyzeSingleBook(idx) {
+      const filter = document.getElementById("src-filter").value;
+      const list = allFoundBooks.filter(function(b) { return filter === "all" || b.source === filter; });
+      const book = list[idx];
+      if (!book) return;
+      document.getElementById("ai-book-prompt").value = 'Analizza il libro "' + book.title + '" di ' + book.authors + ': trama senza spoiler, stile dell\'autore, temi principali e a chi ne consigli la lettura.';
+      const navBtns = document.querySelectorAll(".nav-btn");
+      switchTab("ai", navBtns[2]);
+      askLiteraryAI();
+    }
+
+    async function callGemini(prompt, imgObj) {
+      const key = localStorage.getItem("mindlab_api_key");
+      if (!key) { openModal(); throw new Error("Inserisci prima la Chiave API."); }
+      const sub = "generative" + "language";
+      const host = "googleapis" + ".com";
+      const path = "/v1beta/models/" + MODEL + ":generateContent?key=";
+      const url = "https://" + sub + "." + host + path + encodeURIComponent(key);
+      const parts = [];
+      if (imgObj) parts.push({ inline_data: { mime_type: imgObj.mimeType, data: imgObj.data } });
+      parts.push({ text: prompt });
+      const res = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: parts }] })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error((data.error && data.error.message) ? data.error.message : "Errore API");
+      return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || "Nessuna risposta.";
+    }
+
+    async function askLiteraryAI() {
+      const q = document.getElementById("ai-book-prompt").value.trim();
+      if (!q) return alert("Scrivi una richiesta o il titolo di un libro.");
+      const btn = document.getElementById("ai-book-btn");
+      const out = document.getElementById("ai-book-out");
+      btn.disabled = true; btn.textContent = "Consultazione critico letterario...";
+      try {
+        const prompt = "Sei un critico letterario e libraio esperto di letteratura italiana e internazionale. Rispondi in italiano in modo colto, chiaro e coinvolgente a questa richiesta: " + q;
+        const reply = await callGemini(prompt, null);
+        out.style.display = "block"; out.textContent = reply;
+      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
+      finally { btn.disabled = false; btn.textContent = "✨ Chiedi al Critico IA"; }
+    }
+
+    function handleBookImg(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      document.getElementById("scan-name").textContent = "✅ Foto: " + f.name;
+      const r = new FileReader();
+      r.onload = function(e) {
+        scanImgData = { mimeType: f.type || "image/jpeg", data: e.target.result.split(",")[1] };
+        document.getElementById("scan-btn").disabled = false;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function analyzeBookCover() {
+      if (!scanImgData) return;
+      const btn = document.getElementById("scan-btn");
+      const out = document.getElementById("scan-out");
+      btn.disabled = true; btn.textContent = "Riconoscimento libro in corso...";
+      try {
+        const prompt = "Sei un esperto bibliotecario e critico letterario. Riconosci questo libro dalla copertina o dalla quarta di copertina e fornisci in italiano: 1) Titolo, autore, editore/anno stimati, 2) Sintesi della trama (senza spoiler sul finale), 3) Stile e punti di forza, 4) Libri simili consigliati.";
+        const reply = await callGemini(prompt, scanImgData);
+        out.style.display = "block"; out.textContent = reply;
+      } catch (e) { out.style.display = "block"; out.textContent = "Errore: " + e.message; }
+      finally { btn.disabled = false; btn.textContent = "📖 Identifica e Recensisci Libro"; }
+    }
+
+    updateBadge();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function() {});
+  </script>
+</body>
+</html>
